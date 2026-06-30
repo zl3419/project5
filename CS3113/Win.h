@@ -14,6 +14,7 @@ private:
         4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
         4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
     };
+    Texture2D mBgTexture;
 
 public:
     static constexpr float TILE_DIMENSION       = 75.0f,
@@ -29,5 +30,6 @@ public:
     void render() override;
     void shutdown() override;
     void processEnter() override {mGameState.nextSceneID = START;}
+    int getSceneNumber() override {return 4;}
 
 };

@@ -26,6 +26,11 @@ private:
     int mNumOfCarrotsStored;
     int mTimeShePutAllCarrots;
     int mTimeOfAtk;
+    Texture2D mFarm;
+    Texture2D mMountain;
+    Sound mBoxSound;
+    Sound mOpenSound;
+
 public:
 
     DungeonL2();

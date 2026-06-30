@@ -29,6 +29,7 @@ private:
     int mTimeTeacherAppears;
     int mTeacherHP;
     int mTimeAtkWillMiss;
+    int mTimeBookAppears;
 
 public:
 

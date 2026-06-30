@@ -47,6 +47,7 @@ Entity::Entity(Vector2 position, Vector2 scale, std::map<Animation, std::string>
         mTextures[OPEN] = LoadTexture(textures[OPEN].c_str());
         mTextures[CLOSE] = LoadTexture(textures[CLOSE].c_str());
     } else if (mEntityType == PLAYER) {
+        mSpeed = 70;
         mAnimation = WALK_LEFT;
         mPreviousDirection = WALK_LEFT;
         mAnimationIndices = animationAtlas.at(WALK_LEFT);
@@ -77,6 +78,7 @@ Entity::Entity(Vector2 position, Vector2 scale, std::map<Animation, std::string>
         mTextures[SMI] = LoadTexture(textures[SMI].c_str());
 
     } else if (mEntityType == BOOK) {
+        mSpeed = 50;
         mFrameSpeed = 5;
         mAnimation = EXPAND;
         mPreviousDirection = EXPAND;
@@ -426,11 +428,11 @@ void Entity::update(float deltaTime, Entity *player, Map *map, Entity *collidabl
     }
     if (mEntityType == BOOK) {
         animate(deltaTime);
-        mPosition.y += mMovement.y * mSpeed * deltaTime / 2;
-        mPosition.x += mMovement.x * mSpeed * deltaTime / 2;                
+        mPosition.y += mMovement.y * mSpeed * deltaTime;
+        mPosition.x += mMovement.x * mSpeed * deltaTime;                
         return;
     }
-    
+
     if (mEntityStatus == INACTIVE) return;
     if (mEntityType == NPC)        AIActivate(player);
 

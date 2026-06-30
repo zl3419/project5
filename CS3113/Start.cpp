@@ -109,9 +109,9 @@ void Start::render()
       0,
       WHITE
    );
-   DrawText("Escape This School", 200, 150, 70, GREEN);
-   DrawText("press W/A/S/D to move", 200, 250, 50, GREEN);
-   DrawText("press Enter to Start", 200, 330, 50, GREEN);
+   DrawText("ESCAPE THE SCHOOL", 170, 150, 70, GREEN);
+   DrawText("PRESS W/A/S/D TO MOVE", 200, 250, 40, GREEN);
+   DrawText("PRESS ENTER TO START", 200, 330, 40, GREEN);
 
 }
 

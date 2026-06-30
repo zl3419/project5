@@ -4,7 +4,6 @@ DungeonL2::DungeonL2()                                      : Scene { {0.0f}, nu
 DungeonL2::DungeonL2(Vector2 origin, const char *bgHexCode) : Scene { origin, bgHexCode } {}
 
 DungeonL2::~DungeonL2() { shutdown(); }
-Texture farm;
 
 void DungeonL2::initialise()
 {
@@ -14,8 +13,8 @@ void DungeonL2::initialise()
    SetMusicVolume(mGameState.bgm, 0.33f);
    PlayMusicStream(mGameState.bgm);
 
-   farm = LoadTexture("assets/farm.png");
-   mfarmRatio = (float)farm.height / (float)farm.width;
+   mFarm = LoadTexture("assets/farm.png");
+   mMountain = LoadTexture("assets/mountain.png");
    mSheHasKey = false;
    mDoorHasBeenFound = false;
    mDoorHasBeenOpened = false;
@@ -26,7 +25,8 @@ void DungeonL2::initialise()
    mTimeOfAtk = -40;
    mNumOfCarrotsStored = 0;
    mTimeShePutAllCarrots = -1;
-   
+   mBoxSound = LoadSound("assets/box.mp3");
+   mOpenSound = LoadSound("assets/openBox.mp3");
    std::map<Animation, std::vector<int>> hinakoAnimationAtlas = 
    {
       {IDLE_DOWN,  { 0,   1 }},
@@ -132,7 +132,7 @@ void DungeonL2::initialise()
    };
    float sizeRatio  = 48.0f / 64.0f;
    mGameState.hinako = new Entity(
-      {500, 308},
+      {729, 229},
       {150.0f * sizeRatio, 150.0f},
       hinakoTextures,
       ATLAS,
@@ -160,7 +160,6 @@ void DungeonL2::update(float deltaTime)
 
    float herX = mGameState.hinako->getPosition().x;
    float herY = mGameState.hinako->getPosition().y;
-   float herMaxY = mfarmRatio * 1000;
    float keyX = mGameState.key->getPosition().x;
    float keyY = mGameState.key->getPosition().y;
    float carrotX = mGameState.carrot->getPosition().x;
@@ -184,7 +183,10 @@ void DungeonL2::update(float deltaTime)
    }
    if (mGameState.chest->getAnimation() == CHEST_OPEN) {
       mSheHasAxe = true;
-      if (mTimeSheFoundAxe < 0) mTimeSheFoundAxe = mTimeOfThisScene;
+      if (mTimeSheFoundAxe < 0) {
+         mTimeSheFoundAxe = mTimeOfThisScene;
+         PlaySound(mOpenSound);
+      }
    }
    if (herY >= 800) {
       mGameState.nextSceneID = L3;
@@ -195,7 +197,7 @@ void DungeonL2::update(float deltaTime)
       if (herX < 90)       {mGameState.hinako->setX(90);    return;}
       if (herX > 909)    {mGameState.hinako->setX(909); return;}
       if (herY < 228)       {mGameState.hinako->setY(228);    return;}
-      if (herY > 742) {mGameState.hinako->setY(742);    return;}
+      if (herY > 780) {mGameState.hinako->setY(780);    return;}
    }
    mGameState.hinako->resetSpeech();
    if (mTimeOfThisScene < 200) {
@@ -245,17 +247,21 @@ void DungeonL2::update(float deltaTime)
    //door
    //printf("%d %d\n", mTimeOfThisScene, mTimeSheFoundAxe);
    if (mTimeSheFoundAxe > 0 && mTimeOfThisScene> mTimeSheFoundAxe + 600 )
-      mGameState.door->setPosition({500, 800});
+      mGameState.door->setPosition({500, 842});
    if (mDoorHasBeenOpened && mTimeOfThisScene < mTimeDoorOpens + 100) {
       mGameState.door->update(deltaTime, nullptr, nullptr, nullptr, 0);
+      if (!IsSoundPlaying(mOpenSound)) PlaySound(mOpenSound);
    }
 
    //carrot
    if (fabs(barnX - carrotX) < 20 && fabs(barnY - carrotY) < 4) {
+      PlaySound(mBoxSound);
+
       if(mNumOfCarrotsStored == 1) {
          mGameState.carrot->setPosition({800, 280});
       } else if (mNumOfCarrotsStored == 2) {
          mGameState.carrot->setPosition({892, 625});
+         
       } else {
          mGameState.carrot->setPosition({-999, -999});
       }
@@ -289,14 +295,22 @@ void DungeonL2::render()
 
    ClearBackground(BLACK);
    DrawTexturePro(
-      farm,
+      mMountain,
+      {0, 0, (float)mMountain.height * 5 / 3, (float)mMountain.height},
+      {-500, -300, 4000, 2000},
+      {0,0},
+      0,
+      WHITE
+   );
+   DrawTexturePro(
+      mFarm,
       {
          0,
          0,
-         (float)farm.width,
-         (float)farm.height
+         (float)mFarm.width,
+         (float)mFarm.height
       },
-      {0, 0, 1000, (float)farm.height / (float)farm.width * 1000},
+      {0, 0, 1000, (float)mFarm.height / (float)mFarm.width * 1000},
       {0, 0},
       0,
       WHITE
@@ -314,7 +328,10 @@ void DungeonL2::shutdown()
    delete mGameState.hinako;
    delete mGameState.door;
    UnloadMusicStream(mGameState.bgm);
-   UnloadTexture(farm);
+   UnloadTexture(mFarm);
+   UnloadTexture(mMountain);
+   UnloadSound(mBoxSound);
+   UnloadSound(mOpenSound);
 }
 bool DungeonL2::resolveLines()
 {

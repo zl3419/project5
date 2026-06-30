@@ -8,9 +8,9 @@ Win::~Win() { shutdown(); }
 void Win::initialise()
 {
    mGameState.nextSceneID =   NO_SCENE;
-
-   mGameState.bgm = LoadMusicStream("assets/That Zen Moment.mp3");
-   mGameState.winSound = LoadSound ("assets/win.mp3");
+   mBgTexture = LoadTexture("assets/win.png");
+   mGameState.bgm = LoadMusicStream("assets/Evening.mp3");
+   mGameState.winSound = LoadSound ("assets/victory.mp3");
    SetMusicVolume(mGameState.bgm, 0.33f);
    PlaySound(mGameState.winSound);
 
@@ -96,16 +96,15 @@ void Win::update(float deltaTime)
 void Win::render()
 {
    ClearBackground(ColorFromHex(mBGColourHexCode));
-   Texture bg = LoadTexture("assets/menu background.png");
    DrawTexturePro(
-      bg,
+      mBgTexture,
       {
          0,
          0,
-         (float)bg.width,
-         (float)bg.height
+         (float)mBgTexture.width,
+         (float)mBgTexture.height
       },
-      {0, 0, 1000, (float)bg.height / (float)bg.width * 1000},
+      {0, 0, 1000, (float)mBgTexture.height / (float)mBgTexture.width * 1000},
       {0, 0},
       0,
       WHITE
@@ -120,4 +119,5 @@ void Win::shutdown()
    delete mGameState.map;
    UnloadSound(mGameState.winSound);
    UnloadMusicStream(mGameState.bgm);
+   UnloadTexture(mBgTexture);
 }

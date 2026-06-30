@@ -13,6 +13,7 @@ void DungeonL3::initialise()
    mGameState.bgm = LoadMusicStream("assets/Level Up.mp3");
    SetMusicVolume(mGameState.bgm, 0.33f);
    PlayMusicStream(mGameState.bgm);
+   mGameState.hurt = LoadSound("assets/hurt.mp3");
 
    office = LoadTexture("assets/office.png");
    mSheHasKey = false;
@@ -26,7 +27,8 @@ void DungeonL3::initialise()
    mNumOfCarrotsStored = 0;
    mTimeShePutAllCarrots = -1;
    mTimeTeacherAppears = 1;
-   mTeacherHP = 20;
+   mTimeBookAppears = -1;
+   mTeacherHP = 5;
    mTimeAtkWillMiss = -999;
    std::map<Animation, std::vector<int>> hinakoAnimationAtlas = 
    {
@@ -133,7 +135,7 @@ void DungeonL3::initialise()
    };
    float sizeRatio  = 48.0f / 64.0f;
    mGameState.hinako = new Entity(
-      {500, 308},
+      {496, 742},
       {150.0f * sizeRatio, 150.0f},
       hinakoTextures,
       ATLAS,
@@ -141,7 +143,7 @@ void DungeonL3::initialise()
       hinakoAnimationAtlas,
       PLAYER
    );
-
+   mGameState.hinako->setSpeed(100);
    std::map<Animation, std::string> bookTextures = 
    {
       {EXPAND,  "assets/book.png"},
@@ -251,11 +253,14 @@ void DungeonL3::update(float deltaTime)
       mSheHasAxe = true;
       if (mTimeSheFoundAxe < 0) mTimeSheFoundAxe = mTimeOfThisScene;
    }
+   if (herY < 400 && mTimeBookAppears < 0) {
+      mTimeBookAppears = mTimeOfThisScene;
+   }
    if (herY >= 800) {
       mGameState.nextSceneID = ENDWIN;
    }
    if (fabs(herX - bookX) < 30 && fabs(herY - bookY) < 30) {
-      //mGameState.nextSceneID = ENDLOSE;                    
+      mGameState.nextSceneID = ENDLOSE;                    
    }
    if (mTeacherHP == 0) {
       mGameState.teacher->setPosition({-999, -999});
@@ -265,25 +270,27 @@ void DungeonL3::update(float deltaTime)
       mTeacherHP -= 1;
       mTimeAtkWillMiss = mTimeOfThisScene;
    }
+   if (mTimeAtkWillMiss + 50 > mTimeOfThisScene){
+      PlaySound(mGameState.hurt);
+   }
    //teacher
    if (mTimeOfThisScene == mTimeTeacherAppears) {
       mGameState.teacher->setPosition({500, 195});
    }
    if (mTimeOfThisScene == mTimeAtkWillMiss) {
+      mGameState.teacher->setX(teacherX +10);
       mGameState.teacher->setAnimation(ANG);
    } else if (mTimeOfThisScene == mTimeAtkWillMiss + 50) {
+      mGameState.teacher->setX(teacherX -10);
       mGameState.teacher->setAnimation(NEU);
    }
    mGameState.teacher->update(deltaTime, nullptr, nullptr, nullptr, 0);
 
    //book
-   if (mTeacherHP <= 0) {
+   if (mTeacherHP <= 0 || mTimeBookAppears < 0) {
       mGameState.book->setPosition({-999, 0});
-   }
-   else if (mTimeOfThisScene >= mTimeTeacherAppears + 200) {
-      if (mTimeOfThisScene == mTimeTeacherAppears + 200)
-         mGameState.book->setPosition({teacherX, teacherY + 10});
-      if (bookY > 1000)
+   } else {
+      if ((mTimeOfThisScene - mTimeBookAppears) == 0)
          mGameState.book->setPosition({teacherX, teacherY + 10});
       if (herX > bookX)
          mGameState.book->moveRight();
@@ -310,7 +317,7 @@ void DungeonL3::update(float deltaTime)
    } else if (mTimeOfThisScene < 400) {
       mGameState.hinako->speak("I must be dreaming...");
    }
-   if (!mSheHasKey && fabs(herX - doorX) < 50 && doorY - herY < 100) {
+   if (mTeacherHP <= 0 && !mSheHasKey && fabs(herX - doorX) < 50 && doorY - herY < 100) {
       mGameState.hinako->speak("The door is locked...");
    }
    if (mTimeOfThisScene < mTimeAtkWillMiss + 50) {
@@ -339,8 +346,8 @@ void DungeonL3::update(float deltaTime)
 
    //door
       //printf("%d %d\n", mTimeOfThisScene, mTimeSheFoundAxe);
-   if (mTimeSheFoundAxe > 0 && mTimeOfThisScene> mTimeSheFoundAxe + 600 )
-      mGameState.door->setPosition({500, 800});
+
+   mGameState.door->setPosition({500, 800});
    if (mDoorHasBeenOpened && mTimeOfThisScene < mTimeDoorOpens + 100) {
       mGameState.door->update(deltaTime, nullptr, nullptr, nullptr, 0);
    }
@@ -416,6 +423,7 @@ void DungeonL3::shutdown()
    delete mGameState.hinako;
    delete mGameState.door;
    UnloadMusicStream(mGameState.bgm);
+   UnloadSound(mGameState.hurt);
    UnloadTexture(office);
 }
 bool DungeonL3::resolveLines()

@@ -29,5 +29,5 @@ public:
     void render() override;
     void shutdown() override;
     void processEnter() override {mGameState.nextSceneID = L1;}
-
+    int getSceneNumber() override {return 0;}
 };

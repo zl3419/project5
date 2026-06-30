@@ -19,6 +19,7 @@ struct GameState
     Sound deathSound;
     Sound winSound;
     Sound loseSound;
+    Sound hurt;
 
     SceneID nextSceneID;
 };

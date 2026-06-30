@@ -8,8 +8,8 @@ Lose::~Lose() { shutdown(); }
 void Lose::initialise()
 {
    mGameState.nextSceneID =   NO_SCENE;
-   mGameState.loseSound = LoadSound("assets/lose.mp3");
-
+   mGameState.loseSound = LoadSound("assets/elise.mp3");
+   mBgTexture = LoadTexture("assets/lose.png");
 
    PlaySound(mGameState.loseSound);
 
@@ -59,7 +59,7 @@ void Lose::initialise()
 
    // Assets from @see https://sscary.itch.io/the-adventurer-female
    mGameState.hinako = new Entity(
-      {mOrigin.x, mOrigin.y - 200.0f},
+      {mOrigin.x, mOrigin.y - 0.0f},
       {250.0f * sizeRatio, 250.0f},
       hinakoTextures,
       ATLAS,
@@ -67,14 +67,6 @@ void Lose::initialise()
       hinakoAnimationAtlas,
       PLAYER
    );
-
-   mGameState.hinako->setJumpingPower(550.0f);
-   mGameState.hinako->setColliderDimensions({
-      mGameState.hinako->getScale().x / 1.5f,
-      mGameState.hinako->getScale().y / 1.5f
-   });
-   mGameState.hinako->setAcceleration({0.0f, ACCELERATION_OF_GRAVITY});
-   mGameState.hinako->setFrameSpeed(Entity::DEFAULT_FRAME_SPEED / 2);
 
 }
 
@@ -95,8 +87,22 @@ void Lose::update(float deltaTime)
 void Lose::render()
 {
    ClearBackground(ColorFromHex(mBGColourHexCode));
-    DrawText("You Lose", 200, 250, 40, GREEN);
-   mGameState.hinako->render();
+
+   DrawTexturePro(
+      mBgTexture,
+      {
+         0,
+         0,
+         (float)mBgTexture.width,
+         (float)mBgTexture.height
+      },
+      {0, 0, 1000, 600},
+      {0, 0},
+      0,
+      WHITE
+   );
+   DrawText("YOU LOST THE GAME", 200, 150, 70, GREEN);
+   DrawText("Game Programmed by Eric Lin", 200, 500, 20, GREEN);
 }
 
 void Lose::shutdown()
@@ -104,5 +110,5 @@ void Lose::shutdown()
    delete mGameState.hinako;
    delete mGameState.map;
    UnloadSound(mGameState.loseSound);
-
+   UnloadTexture(mBgTexture);
 }
