@@ -209,10 +209,10 @@ void render()
     //gCurrentScene->getState().hinako->displayCollider();
 
     //display x, y
-    float herX = gCurrentScene->getState().hinako->getPosition().x;
-    DrawText(("x" + std::to_string(herX)).c_str(), 800, 20, 40, GREEN);
-    float herY = gCurrentScene->getState().hinako->getPosition().y;
-    DrawText(("y" + std::to_string(herY)).c_str(), 800, 60, 40, GREEN);
+    //float herX = gCurrentScene->getState().hinako->getPosition().x;
+    //DrawText(("x" + std::to_string(herX)).c_str(), 800, 20, 40, GREEN);
+    //float herY = gCurrentScene->getState().hinako->getPosition().y;
+    //DrawText(("y" + std::to_string(herY)).c_str(), 800, 60, 40, GREEN);
 
     if (gKeyIsInBag) {
         DrawRectangle(
